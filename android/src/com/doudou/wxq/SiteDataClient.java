@@ -15,6 +15,10 @@ final class SiteDataClient {
     interface Cache {String read(String key)throws Exception;void write(String key,String value)throws Exception;}
     static final String ORIGIN="https://www.datawxq.com";
     static final String USER_AGENT="Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36 WanxiangCompanion/0.1.8";
+    private static final Pattern VERSION_LIST = Pattern.compile(
+        "\\[\\s*\\{\\s*[\"']?value[\"']?\\s*:\\s*([\"'])v\\d{6}[a-z]?\\1\\s*,\\s*[\"']?label[\"']?\\s*:");
+    private static final Pattern STATS_ID = Pattern.compile("v(?:1|\\d{6}[a-z]?)");
+    private static final Pattern STATS_LABEL = Pattern.compile("v(?:\\d{6}[a-z]?|\\d+\\.\\d+\\.\\d+)");
     private final Cache cache;private final String deviceId;
     SiteDataClient(Cache cache,String deviceId){this.cache=cache;this.deviceId=deviceId;}
     static String match(String source,String regex,int group){Matcher m=Pattern.compile(regex).matcher(source);if(!m.find())throw new IllegalArgumentException("数据网站结构变化，无法识别资料入口");return m.group(group);}
@@ -41,26 +45,44 @@ final class SiteDataClient {
         String entry=match(home,"src=[\"'](/assets/index-[\\w-]+\\.js)[\"']",1);
         progress.stage("数据检查 2/4：检查入口版本");String e=asset(entry.substring(8));
         String desktop=match(e,"desktop-main-[\\w-]+\\.js",0);
-        progress.stage("数据检查 3/4：检查统计版本");String d=asset(desktop);
+        progress.stage("数据检查 3/4：定位共享数据文件");String d=asset(desktop);
         String shared=match(d,"seo-[\\w-]+\\.js",0);
-        progress.stage("数据检查 4/4：读取英雄与棋手资料");String s=asset(shared);
+        progress.stage("数据检查 4/4：读取统计版本与资料");String s=asset(shared);
         return parseCatalog(d,s,desktop+"|"+shared);
     }
-    static JSONObject parseCatalog(String desktop,String source,String build) throws Exception{
-        JSONArray heroes=null,items=null,commanders=null;
-        Matcher arrays=Pattern.compile("(?:\\b(?:const|let|var)\\s+|,)([A-Za-z_$][\\w$]*)\\s*=\\s*(\\[\\{id:)").matcher(source);
-        while(arrays.find()){
-            try{
-                JSONArray a=(JSONArray)new JsDataReader(source,arrays.start(2)).read();JSONObject first=a.optJSONObject(0);if(first==null)continue;
-                if(first.has("lordId")&&first.has("sections")&&a.length()>5)commanders=a;
-                if("wanxiang".equals(first.optString("gameType"))&&"hero".equals(first.optString("type"))&&a.length()>20)heroes=a;
-                if("wanxiang".equals(first.optString("gameType"))&&"equipment".equals(first.optString("type"))&&a.length()>20)items=a;
-            }catch(Exception ignored){}
+    static String statisticsVersion(String desktop, String shared) throws Exception {
+        // Both layouts publish an ordered list; the first entry is the active API ID.
+        // The human-facing patch label can differ from that ID.
+        for (String bundle : new String[]{shared, desktop}) {
+            Matcher lists = VERSION_LIST.matcher(bundle);
+            while (lists.find()) {
+                JSONArray options;
+                try {
+                    options = (JSONArray) new JsDataReader(bundle, lists.start()).read();
+                } catch (Exception invalidLiteral) {
+                    continue;
+                }
+                boolean versionList = options.length() > 0;
+                for (int i = 0; i < options.length() && versionList; i++) {
+                    JSONObject option = options.optJSONObject(i);
+                    versionList = option != null
+                        && STATS_ID.matcher(option.optString("value")).matches()
+                        && STATS_LABEL.matcher(option.optString("label")).matches();
+                }
+                if (versionList) return options.getJSONObject(0).getString("value");
+            }
         }
-        if(heroes==null||commanders==null||items==null)throw new IllegalArgumentException("网站资料格式变化，已保留内置资料，可稍后重试");
+        throw new IllegalArgumentException("无法识别网站的统计版本，继续使用已保存资料");
+    }
+    static JSONObject parseCatalog(String desktop,String source,String build) throws Exception{
+        String version=statisticsVersion(desktop,source);
+        JSONObject workshop=WorkshopData.extract(source,build);
+        JSONObject arrays=workshop.getJSONObject("arrays");
+        JSONArray heroes=arrays.getJSONArray("wanxiang_hero");
+        JSONArray items=arrays.getJSONArray("wanxiang_equipment");
+        JSONArray commanders=arrays.getJSONArray("commanders");
         String saltName=match(source,"\\.concat\\((\\w+)\\)\\)\\.toString\\(\\)",1);
         String salt=match(source,"\\b"+Pattern.quote(saltName)+"=\"([^\"]+)\"",1);
-        String version=match(desktop,"\\{value:\"(v\\d{6})\",label:\"v\\d{6}\"\\}",1);
         JSONArray hs=new JSONArray(),cs=new JSONArray(),es=new JSONArray();
         for(int i=0;i<heroes.length();i++){JSONObject h=heroes.getJSONObject(i);hs.put(new JSONObject().put("id",String.valueOf(h.get("id"))).put("name",h.optString("name")).put("faction",h.optString("relationName","无阵营")).put("image",image(h)));}
         for(int i=0;i<items.length();i++){JSONObject h=items.getJSONObject(i);es.put(new JSONObject().put("id",String.valueOf(h.get("id"))).put("name",h.optString("name")).put("image",image(h)));}
@@ -69,7 +91,7 @@ final class SiteDataClient {
             if(sections!=null)for(int j=0;j<sections.length();j++){JSONObject section=sections.getJSONObject(j);JSONArray entries=section.optJSONArray("entries");if(entries==null||entries.length()==0)continue;JSONObject first=entries.getJSONObject(0);skills.put(new JSONObject().put("type",section.optString("type")).put("name",first.optString("name")).put("text",first.optString("description")));if(skillName.isEmpty()){skillName=first.optString("name");skillText=first.optString("description");}}
             cs.put(new JSONObject().put("id",c.optString("id")).put("name",c.optString("name")).put("avatar",assets==null?"":assets.optString("avatar")).put("skillName",skillName).put("skillText",skillText).put("skills",skills));
         }
-        return new JSONObject().put("version",version).put("sourceBuild",build).put("checkedAt",System.currentTimeMillis()).put("commanders",cs).put("heroes",hs).put("items",es).put("factions",catalogFactions(hs,source)).put("apiBase","https://api.datatft.com").put("publicSignatureSalt",salt).put("_workshopData",WorkshopData.extract(source,build));
+        return new JSONObject().put("version",version).put("sourceBuild",build).put("checkedAt",System.currentTimeMillis()).put("commanders",cs).put("heroes",hs).put("items",es).put("factions",catalogFactions(hs,source)).put("apiBase","https://api.datatft.com").put("publicSignatureSalt",salt).put("_workshopData",workshop);
     }
     static JSONArray catalogFactions(JSONArray hs,String source)throws Exception{
         LinkedHashSet<String> names=new LinkedHashSet<>();for(int i=0;i<hs.length();i++){String name=hs.getJSONObject(i).optString("faction");if(!name.isEmpty()&&!name.equals("无阵营"))names.add(name);}
