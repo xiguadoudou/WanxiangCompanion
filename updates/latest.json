@@ -1,12 +1,13 @@
 {
   "packageName": "com.doudou.wxq",
-  "versionCode": 21,
-  "versionName": "0.1.20",
-  "apkUrl": "https://github.com/xiguadoudou/WanxiangCompanion/releases/download/v0.1.20/WanxiangCompanion-0.1.20.apk",
+  "versionCode": 22,
+  "versionName": "0.1.21",
+  "apkUrl": "https://github.com/xiguadoudou/WanxiangCompanion/releases/download/v0.1.21/WanxiangCompanion-0.1.21.apk",
   "apkFallbackUrls": [
-    "https://raw.githubusercontent.com/xiguadoudou/WanxiangCompanion/main/updates/WanxiangCompanion-0.1.20.apk"
+    "https://raw.githubusercontent.com/xiguadoudou/WanxiangCompanion/main/updates/WanxiangCompanion-0.1.21.apk"
   ],
-  "sha256": "77e3bb6209ec5f14efc91c70a50f56450eb28e76b90bdaf8f65978b765a4165e",
-  "sizeBytes": 9467938,
-  "notes": "1. 资料库的搜索和筛选区取消吸顶，随页面正常向上滚出，不再跟随遮挡内容。\n2. 修复保存阵容图时的 Unexpected end of JSON input 报错，补齐 Android 本地资源规则遗漏的导出配置；导出回归使用同一套实际资源规则。\n3. 按要求改为任意普通内容区域向左滑打开侧边栏，不再限于边缘右滑；棋盘拖动、横向列表、标签、输入框和滑块保持原操作，纵向滚动不触发。\n4. 已检查普通内容左滑、滑块和横向列表排除、棋盘长距离左右拖动、搜索区滚出及完整图片导出。原签名覆盖升级，源码同步发布。"
+  "sha256": "84ae5c9fdd8444ec7cf38ae260db9141a2895fb5d6e44686baff29499fa1a7fb",
+  "sizeBytes": 9467942,
+  "requiresReinstallThroughVersionCode": 21,
+  "notes": "重要：0.1.20 及更早版本需重装一次。先通过「设置 → 下载页」或 GitHub 发布页把 0.1.21 APK 保存到手机的「下载」目录，再卸载旧版并打开已下载的 APK 安装。卸载会清除本地设置、缓存和未备份的方案。\n\n1. 适配万象棋大数据的新统计版本格式，恢复开局资料同步和阵容推荐。\n2. 兼容旧数据格式，已验证常小娥推荐与多阵营禁用过滤。\n3. 保留原包名，从本版启用新的正式签名。安装完成后，后续使用同一新签名的版本可在 App 内覆盖更新。"
 }

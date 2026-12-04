@@ -63,7 +63,7 @@ def main():
                 return
 
         notes = folder / 'notes.md'
-        notes.write_text(m.get('notes', '') + '\n\nAndroid 8.0+，沿用原签名，可覆盖升级。\n对应源码见本版本的 source.zip 附件；签名私钥不公开。\n')
+        notes.write_text(m.get('notes', '') + '\n\n适用于 Android 8.0 及以上。\n对应源码见本版本的 source.zip 附件。\n')
         if existing.returncode != 0:
             gh('release', 'create', f'v{version}', '--target', os.environ['GITHUB_SHA'], '--title', f'万象弈伴 {version}', '--notes-file', str(notes), '--draft')
         gh('release', 'upload', f'v{version}', str(apk), str(stable), str(manifest_path), str(source), str(stable_source), '--clobber')

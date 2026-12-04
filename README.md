@@ -1,10 +1,16 @@
 # 万象弈伴 · GitHub 更新
 
-Android 8.0+ 的个人万象棋阵容参考工具。当前版本 **0.1.20**，包名 `com.doudou.wxq`，版本号 21。
+Android 8.0+ 的个人万象棋阵容参考工具。当前版本 **0.1.21**，包名 `com.doudou.wxq`，版本号 22。
 
-[查看 Android 源码](android/) · [下载当前源码包](https://github.com/xiguadoudou/WanxiangCompanion/releases/download/v0.1.20/WanxiangCompanion-0.1.20-source.zip)
+[查看 Android 源码](android/) · [下载当前源码包](https://github.com/xiguadoudou/WanxiangCompanion/releases/download/v0.1.21/WanxiangCompanion-0.1.21-source.zip)
 
-[下载最新安装包](https://github.com/xiguadoudou/WanxiangCompanion/releases/latest) · [GitHub 备用直接下载](https://raw.githubusercontent.com/xiguadoudou/WanxiangCompanion/main/updates/WanxiangCompanion-0.1.20.apk)
+[下载最新安装包](https://github.com/xiguadoudou/WanxiangCompanion/releases/latest) · [GitHub 备用直接下载](https://raw.githubusercontent.com/xiguadoudou/WanxiangCompanion/main/updates/WanxiangCompanion-0.1.21.apk)
+
+## 0.1.21 数据来源修复
+
+兼容万象棋大数据的新旧统计版本列表，恢复资料同步和阵容推荐。
+
+0.1.20 及更早版本需要重装一次。先下载 0.1.21 APK 到手机「下载」目录，再卸载旧版并打开 APK 安装。卸载会清除旧版设置、缓存和未备份的方案。0.1.21 起使用新的正式签名，后续版本沿用这把密钥。
 
 ## 0.1.20 搜索滚动、导出资源与全页左滑
 

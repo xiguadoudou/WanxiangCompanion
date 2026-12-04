@@ -29,7 +29,7 @@
   $('notes').textContent=String(m.notes||'本版本暂无更新说明。');$('releaseLink').href=repo+'/releases/tag/v'+m.version;
   $('sourceLink').href=proxy+repo+`/releases/download/v${m.version}/WanxiangCompanion-${m.version}-source.zip`;
   if(m.fallback)$('rawBackup').href=proxy+m.fallback;
-  $('downloadNote').textContent=(m.sizeBytes<1024*1024?Math.ceil(m.sizeBytes/1024)+' KB':(m.sizeBytes/1024/1024).toFixed(1)+' MB')+' · 原签名覆盖升级 · 默认使用 GHFast 加速';
+  $('downloadNote').textContent=(m.sizeBytes<1024*1024?Math.ceil(m.sizeBytes/1024)+' KB':(m.sizeBytes/1024/1024).toFixed(1)+' MB')+' · 默认使用 GHFast 加速';
  }).catch(()=>{
   $('downloadNote').textContent='版本信息暂未读取，仍可尝试加速下载；连接失败时请使用官方直连或备用入口。';$('notes').textContent='更新内容暂时无法加载，请点击下方链接查看 GitHub 版本说明。';
  });
